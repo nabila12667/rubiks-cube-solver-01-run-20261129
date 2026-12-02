@@ -52,7 +52,7 @@ export function simplify(moves) {
   return out;
 }
 
-export function solveCube(cube, tables, nodeBudget, d1max, d2max) {
+export function solveCube(cube, tables, nodeBudget, d1max, d2max, cap) {
   d1max = d1max === undefined ? 12 : d1max;
   d2max = d2max === undefined ? 18 : d2max;
   const c0 = coordsOfCube(cube);
@@ -60,7 +60,10 @@ export function solveCube(cube, tables, nodeBudget, d1max, d2max) {
   const p1 = []; // phase-1 move stack
   const p2 = []; // phase-2 move stack
   let best = null;
-  let bestLen = Infinity;
+  // cap: only accept solutions strictly shorter than this (lets callers
+  // share the best length found by an earlier variant, so later variants
+  // prune hard and finish fast instead of re-proving the same length).
+  let bestLen = cap === undefined ? Infinity : cap;
 
   function phase2(depth, limit, cp, ep, sp, lastFace) {
     if (best !== null && p1.length + depth >= bestLen) return false;
